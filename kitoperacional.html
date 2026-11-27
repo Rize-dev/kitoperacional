@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kit Operacional Interativo | Multset</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #0f1419;
+    color: #e6e6e6;
+    line-height: 1.6;
+  }
+  header {
+    background: linear-gradient(135deg, #1a1f2e 0%, #0f1419 100%);
+    padding: 20px 30px;
+    border-bottom: 2px solid #00d4aa;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+  .logo { font-size: 1.5em; font-weight: bold; color: #00d4aa; }
+  .logo span { color: #fff; }
+  .search-box {
+    padding: 8px 15px;
+    background: #1a1f2e;
+    border: 1px solid #2a3142;
+    border-radius: 6px;
+    color: #fff;
+    width: 250px;
+  }
+  .search-box:focus { outline: none; border-color: #00d4aa; }
+  nav {
+    background: #1a1f2e;
+    padding: 0 30px;
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    border-bottom: 1px solid #2a3142;
+  }
+  nav button {
+    background: transparent;
+    color: #8892a6;
+    border: none;
+    padding: 15px 20px;
+    cursor: pointer;
+    font-size: 0.9em;
+    white-space: nowrap;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  nav button:hover { color: #fff; }
+  nav button.active { color: #00d4aa; border-bottom-color: #00d4aa; }
+  main { max-width: 1200px; margin: 0 auto; padding: 30px; }
+  .section { display: none; animation: fadeIn 0.3s; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  h1 { color: #00d4aa; margin-bottom: 20px; font-size: 2em; }
+  h2 { color: #fff; margin: 25px 0 15px; font-size: 1.4em; }
+  h3 { color: #00d4aa; margin: 20px 0 10px; font-size: 1.1em; }
+  p, li { margin-bottom: 10px; color: #c8cdd8; }
+  ul { padding-left: 20px; }
+  .card {
+    background: #1a1f2e;
+    border: 1px solid #2a3142;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 15px 0;
+  }
+  .card.highlight { border-color: #00d4aa; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
+  .tool-box {
+    background: #1a1f2e;
+    border: 1px solid #2a3142;
+    border-radius: 10px;
+    padding: 25px;
+    margin: 20px 0;
+  }
+  label { display: block; margin: 10px 0 5px; color: #8892a6; font-size: 0.9em; }
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    padding: 10px;
+    background: #0f1419;
+    border: 1px solid #2a3142;
+    border-radius: 6px;
+    color: #fff;
+    font-size: 1em;
+  }
+  input:focus, select:focus { outline: none; border-color: #00d4aa; }
+  .btn {
+    background: #00d4aa;
+    color: #0f1419;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    margin-top: 15px;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: #00b894; transform: translateY(-1px); }
+  .btn-secondary { background: #2a3142; color: #fff; }
+  .btn-secondary:hover { background: #3a4152; }
+  .result-box {
+    background: #0f1419;
+    border-left: 4px solid #00d4aa;
+    padding: 15px;
+    margin-top: 15px;
+    border-radius: 4px;
+  }
+  .result-box strong { color: #00d4aa; }
+  .message-card {
+    background: #0f1419;
+    border: 1px solid #2a3142;
+    border-radius: 8px;
+    padding: 15px;
+    margin: 10px 0;
+    position: relative;
+  }
+  .message-card pre {
+    white-space: pre-wrap;
+    color: #c8cdd8;
+    font-family: inherit;
+    font-size: 0.95em;
+    margin-bottom: 10px;
+  }
+  .copy-btn {
+    background: #2a3142;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85em;
+  }
+  .copy-btn:hover { background: #00d4aa; color: #0f1419; }
+  .copy-btn.copied { background: #00d4aa; color: #0f1419; }
+  .checklist-item {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    background: #0f1419;
+    border-radius: 6px;
+    margin: 5px 0;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .checklist-item:hover { background: #1a1f2e; }
+  .checklist-item input { margin-right: 10px; width: 18px; height: 18px; accent-color: #00d4aa; }
+  .checklist-item.done label { text-decoration: line-through; color: #6a7384; }
+  .progress-bar {
+    background: #2a3142;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 15px 0;
+  }
+  .progress-fill {
+    background: linear-gradient(90deg, #00d4aa, #00b894);
+    height: 100%;
+    transition: width 0.3s;
+  }
+  .badge {
+    display: inline-block;
+    background: #00d4aa;
+    color: #0f1419;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 0.8em;
+    font-weight: bold;
+    margin-left: 8px;
+  }
+  .warning {
+    background: #3d2817;
+    border-left: 4px solid #ffa502;
+    padding: 12px 15px;
+    border-radius: 4px;
+    margin: 15px 0;
+  }
+  .warning strong { color: #ffa502; }
+  table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+  th, td { padding: 12px; text-align: left; border-bottom: 1px solid #2a3142; }
+  th { background: #1a1f2e; color: #00d4aa; }
+  tr:hover { background: #1a1f2e; }
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #00d4aa;
+    color: #0f1419;
+    padding: 12px 20px;
+    border-radius: 6px;
+    font-weight: bold;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.3s;
+    z-index: 1000;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  @media (max-width: 768px) {
+    header { flex-direction: column; align-items: flex-start; }
+    .search-box { width: 100%; }
+    main { padding: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">MULT<span>SET</span> <span style="font-size:0.6em;color:#8892a6;">Kit Operacional v1.1</span></div>
+  <input type="text" class="search-box" id="searchBox" placeholder="🔍 Buscar no kit...">
+</header>
+
+<nav id="navTabs">
+  <button class="active" data-section="inicio">🏠 Início</button>
+  <button data-section="apresentacao">📋 Apresentação</button>
+  <button data-section="manual">👤 Manual do Assistente</button>
+  <button data-section="catalogo">💼 Catálogo</button>
+  <button data-section="simulador">🧮 Simulador de Comissão</button>
+  <button data-section="prospeccao">🎯 Prospecção & Leads</button>
+  <button data-section="mensagens">💬 Mensagens</button>
+  <button data-section="negociacao">🤝 Negociação</button>
+  <button data-section="briefing">📝 Briefing</button>
+  <button data-section="acompanhamento">📞 Acompanhamento</button>
+  <button data-section="remuneracao">💰 Remuneração</button>
+  <button data-section="ferramentas">🛠️ Ferramentas</button>
+  <button data-section="checklists">✅ Checklists</button>
+</nav>
+
+<main>
+
+<!-- INÍCIO -->
+<section class="section active" id="inicio">
+  <h1>Bem-vindo ao Kit Operacional Multset</h1>
+  <p style="font-size:1.1em;margin-bottom:20px;">Seu guia interativo para prospecção, negociação, fechamento e acompanhamento de clientes.</p>
+  
+  <div class="grid">
+    <div class="card highlight">
+      <h3>🚀 Novidade: Novo Modelo Comercial</h3>
+      <p>Agora você pode vender <strong>acima do valor máximo</strong> e ficar com <strong>100% do excedente</strong>.</p>
+      <button class="btn" onclick="showSection('simulador')">Testar no Simulador →</button>
+    </div>
+    <div class="card">
+      <h3>📦 Distribuição de Leads</h3>
+      <p>Mínimo de <strong>20 leads/semana</strong> + liberdade para prospectar por conta própria.</p>
+      <button class="btn btn-secondary" onclick="showSection('prospeccao')">Ver Regras →</button>
+    </div>
+    <div class="card">
+      <h3>💳 Modalidades de Recebimento</h3>
+      <p>Conta própria, conta de terceiro ou Greenn Multset — escolha a sua.</p>
+      <button class="btn btn-secondary" onclick="showSection('remuneracao')">Ver Opções →</button>
+    </div>
+  </div>
+
+  <h2>Atalhos Rápidos</h2>
+  <div class="grid">
+    <button class="btn" onclick="showSection('mensagens')">💬 Copiar Mensagem Pronta</button>
+    <button class="btn" onclick="showSection('checklists')">✅ Abrir Checklist Diário</button>
+    <button class="btn" onclick="showSection('catalogo')">💼 Consultar Catálogo</button>
+    <button class="btn" onclick="showSection('briefing')">📝 Preencher Briefing</button>
+  </div>
+
+  <div class="warning" style="margin-top:30px;">
+    <strong>⚠️ Pontos que exigem aprovação da direção:</strong>
+    <ul style="margin-top:10px;">
+      <li>Base exata de cálculo da comissão</li>
+      <li>Momento e forma de pagamento</li>
+      <li>Tratamento de impostos, estornos e inadimplência</li>
+      <li>Duração da comissão recorrente</li>
+    </ul>
+  </div>
+</section>
+
+<!-- APRESENTAÇÃO -->
+<section class="section" id="apresentacao">
+  <h1>Apresentação Institucional</h1>
+  <div class="card highlight">
+    <h3>Posicionamento</h3>
+    <p style="font-size:1.2em;color:#00d4aa;font-style:italic;">"Sua empresa cuida do negócio. Nós cuidamos da tecnologia que ajuda o negócio a crescer."</p>
+  </div>
+  <h2>Áreas de Atuação</h2>
+  <div class="grid">
+    <div class="card"><h3>💻 Desenvolvimento Digital</h3><p>Sites, landing pages, lojas virtuais, sistemas web.</p></div>
+    <div class="card"><h3>🤖 Inteligência Artificial</h3><p>Agentes de IA, assistentes virtuais, chatbots.</p></div>
+    <div class="card"><h3>⚙️ Automação</h3><p>Processos, integrações, CRM, fluxos operacionais.</p></div>
+    <div class="card"><h3>📈 Marketing Digital</h3><p>SEO, Google Meu Negócio, campanhas, design.</p></div>
+  </div>
+  <h2>Apresentação Curta (para usar em conversas)</h2>
+  <div class="message-card">
+    <pre id="pitchCurto">"Somos a Multset. Ajudamos empresas a melhorar sua presença digital, atendimento e processos por meio de sites, inteligência artificial, automações e soluções digitais. Nosso primeiro passo é entender como sua empresa trabalha e identificar onde a tecnologia pode ajudar de forma prática."</pre>
+    <button class="copy-btn" onclick="copyText('pitchCurto', this)">📋 Copiar</button>
+  </div>
+  <h2>Canais Oficiais</h2>
+  <ul>
+    <li><strong>Site:</strong> <a href="https://multset.site/" target="_blank" style="color:#00d4aa;">multset.site</a></li>
+    <li><strong>Catálogo:</strong> <a href="https://aiosmultset.site/servicos" target="_blank" style="color:#00d4aa;">aiosmultset.site/servicos</a></li>
+    <li><strong>Portal de Parceiros:</strong> <a href="https://parceiros-red.vercel.app/" target="_blank" style="color:#00d4aa;">parceiros-red.vercel.app</a></li>
+  </ul>
+</section>
+
+<!-- MANUAL DO ASSISTENTE -->
+<section class="section" id="manual">
+  <h1>Manual do Assistente Virtual</h1>
+  <div class="card">
+    <h3>🎯 Missão</h3>
+    <p>Você é o responsável comercial e de relacionamento pela carteira que conquistar. Atua da prospecção ao acompanhamento pós-venda.</p>
+  </div>
+  <h2>Jornada do Cliente</h2>
+  <div class="card">
+    <p>Lead → Pesquisa → Contato → Conversa → Qualificação → Proposta → Negociação → Contrato → Pagamento → Briefing → Implantação → Entrega → Acompanhamento</p>
+  </div>
+  <h2>⛔ Limites de Autonomia (NÃO PODE)</h2>
+  <div class="warning">
+    <ul>
+      <li>Alterar escopo técnico sem validação</li>
+      <li>Prometer prazo ou resultado sem aprovação</li>
+      <li>Receber pagamentos fora das 3 modalidades autorizadas</li>
+      <li>Compartilhar senhas ou dados de clientes</li>
+      <li>Contratar fornecedores em nome da Multset</li>
+    </ul>
+  </div>
+  <h2>✅ Rotina Diária Recomendada</h2>
+  <ol style="padding-left:20px;">
+    <li><strong>Início:</strong> Revisar follow-ups vencidos e clientes ativos</li>
+    <li><strong>Prospecção:</strong> Trabalhar lista + prospecção própria</li>
+    <li><strong>Conversas:</strong> Responder, qualificar, agendar reuniões</li>
+    <li><strong>Clientes:</strong> Atualizar briefings e acompanhar projetos</li>
+    <li><strong>Encerramento:</strong> Registrar interações e próximo passo</li>
+  </ol>
+</section>
+
+<!-- CATÁLOGO -->
+<section class="section" id="catalogo">
+  <h1>Catálogo de Serviços</h1>
+  <div class="warning">
+    <strong>📌 Estrutura de Preços:</strong> Cada serviço tem 3 valores cadastrados: <strong>Mínimo</strong> (limite inferior), <strong>Recomendado</strong> (referência) e <strong>Máximo</strong> (limite da tabela). Você pode vender <strong>acima do máximo</strong> e ficar com 100% do excedente.
+  </div>
+  <table>
+    <thead>
+      <tr><th>Serviço</th><th>Faixa</th><th>Ref. Sugerida</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Landing Page</td><td>R$ 800 – R$ 3.000</td><td>R$ 1.500</td></tr>
+      <tr><td>Site Institucional</td><td>R$ 1.500 – R$ 6.000</td><td>—</td></tr>
+      <tr><td>Presença Digital Express</td><td>R$ 497 – R$ 997</td><td>—</td></tr>
+      <tr><td>Máquina de Leads</td><td>R$ 997 – R$ 2.500</td><td>—</td></tr>
+      <tr><td>Automação com IA</td><td>R$ 1.500 – R$ 5.000</td><td>—</td></tr>
+      <tr><td>Sistema Comercial com IA</td><td>R$ 997 – R$ 2.500 + mensalidade</td><td>—</td></tr>
+      <tr><td>Growth/Marketing Contínuo</td><td>R$ 500 – R$ 2.000/mês</td><td>—</td></tr>
+    </tbody>
+  </table>
+  <div class="card">
+    <h3>🌍 Oferta Internacional (Portugal)</h3>
+    <p><strong>€97</strong> — website + agente de IA<br>
+    <strong>€129/mês</strong> — plano opcional de suporte contínuo</p>
+    <p style="color:#ffa502;font-size:0.9em;">⚠️ Confirmar vigência antes de apresentar.</p>
+  </div>
+</section>
+
+<!-- SIMULADOR -->
+<section class="section" id="simulador">
+  <h1>🧮 Simulador de Comissão</h1>
+  <p>Calcule seus ganhos com base no novo modelo comercial.</p>
+  
+  <div class="tool-box">
+    <div class="grid">
+      <div>
+        <label>Valor da Venda (R$)</label>
+        <input type="number" id="simVenda" placeholder="Ex: 1300" value="1300">
+      </div>
+      <div>
+        <label>Valor Máximo Cadastrado (R$)</label>
+        <input type="number" id="simMaximo" placeholder="Ex: 1000" value="1000">
+      </div>
+    </div>
+    <button class="btn" onclick="calcularComissao()">Calcular Minha Comissão</button>
+    
+    <div class="result-box" id="resultadoComissao" style="display:none;">
+      <h3>📊 Resultado</h3>
+      <p>Base até o máximo: <strong id="resBase">R$ 0</strong></p>
+      <p>50% sobre a base: <strong id="resBaseComissao">R$ 0</strong></p>
+      <p>Excedente ao máximo: <strong id="resExcedente">R$ 0</strong></p>
+      <p>100% do excedente: <strong id="resExcComissao">R$ 0</strong></p>
+      <hr style="margin:15px 0;border-color:#2a3142;">
+      <p style="font-size:1.3em;">💰 <strong>Sua comissão:</strong> <span id="resTotal" style="color:#00d4aa;">R$ 0</span></p>
+      <p>🏢 Parte da Multset: <strong id="resMultset">R$ 0</strong></p>
+    </div>
+  </div>
+
+  <div class="card highlight">
+    <h3>💡 Exemplo Prático</h3>
+    <p><strong>Venda:</strong> R$ 1.300 | <strong>Máximo cadastrado:</strong> R$ 1.000</p>
+    <ul>
+      <li>50% sobre R$ 1.000 = <strong>R$ 500</strong></li>
+      <li>100% sobre R$ 300 (excedente) = <strong>R$ 300</strong></li>
+      <li><strong style="color:#00d4aa;">Total do parceiro: R$ 800</strong></li>
+      <li>Parte da Multset: R$ 500</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PROSPECÇÃO -->
+<section class="section" id="prospeccao">
+  <h1>Prospecção & Distribuição de Leads</h1>
+  <div class="card highlight">
+    <h3>📦 Regras de Distribuição</h3>
+    <ul>
+      <li><strong>Mínimo garantido:</strong> 20 leads/semana fornecidos pela Multset</li>
+      <li><strong>Mais leads:</strong> você pode solicitar quando tiver capacidade</li>
+      <li><strong>Prospecção própria:</strong> liberdade total para captar empresas</li>
+      <li><strong>Registro obrigatório:</strong> todos os leads no sistema</li>
+      <li><strong>Proteção de carteira:</strong> não pode reivindicar cliente de outro parceiro</li>
+    </ul>
+  </div>
+  <h2>Sequência de Abordagem</h2>
+  <div class="grid">
+    <div class="card"><h3>Dia 1</h3><p>Primeira abordagem personalizada</p></div>
+    <div class="card"><h3>Dia 3-4</h3><p>Follow-up curto (se sem resposta)</p></div>
+    <div class="card"><h3>Dia 7-8</h3><p>Último follow-up educado</p></div>
+    <div class="card"><h3>Depois</h3><p>Encerrar e respeitar opt-out</p></div>
+  </div>
+  <h2>Perguntas de Qualificação</h2>
+  <div class="card">
+    <ul>
+      <li>Como vocês recebem novos contatos hoje?</li>
+      <li>Qual parte do processo toma mais tempo?</li>
+      <li>Já utilizam site, CRM ou automação?</li>
+      <li>O que gostariam de melhorar primeiro?</li>
+      <li>Quem participa da decisão?</li>
+      <li>Existe prazo desejado?</li>
+    </ul>
+  </div>
+</section>
+
+<!-- MENSAGENS -->
+<section class="section" id="mensagens">
+  <h1>💬 Biblioteca de Mensagens</h1>
+  <p>Clique em <strong>"Copiar"</strong> e personalize os campos entre colchetes antes de enviar.</p>
+  <div id="mensagensContainer"></div>
+</section>
+
+<!-- NEGOCIAÇÃO -->
+<section class="section" id="negociacao">
+  <h1>Manual de Negociação</h1>
+  <h2>Objeções Comuns e Respostas</h2>
+  <div id="objecoesContainer"></div>
+  <h2>✅ Antes de Fechar, Confirme</h2>
+  <div class="card">
+    <ul>
+      <li>Razão social e dados do contrato</li>
+      <li>Serviço e escopo exatos</li>
+      <li>Entregáveis e itens não incluídos</li>
+      <li>Preço, forma de pagamento e vencimentos</li>
+      <li>Prazo e dependências do cliente</li>
+      <li>Infraestrutura e custos de terceiros</li>
+      <li>Responsável por aprovar materiais</li>
+      <li>Política de alteração e cancelamento</li>
+    </ul>
+  </div>
+</section>
+
+<!-- BRIEFING -->
+<section class="section" id="briefing">
+  <h1>📝 Formulário de Briefing</h1>
+  <div class="tool-box">
+    <h3>A. Dados da Empresa</h3>
+    <label>Nome fantasia</label><input type="text">
+    <label>CNPJ/NIF</label><input type="text">
+    <label>Site atual</label><input type="text">
+    <label>Responsável</label><input type="text">
+    <label>E-mail</label><input type="text">
+    <label>Telefone/WhatsApp</label><input type="text">
+    
+    <h3>B. Objetivo</h3>
+    <label>O que deseja melhorar?</label><input type="text">
+    <label>Qual problema precisa resolver?</label><input type="text">
+    <label>Resultado esperado?</label><input type="text">
+    <label>Prazo ou data importante?</label><input type="text">
+    
+    <h3>C. Solução Contratada</h3>
+    <label>Serviço contratado</label><input type="text">
+    <label>Escopo aprovado</label><input type="text">
+    <label>Entregáveis</label><input type="text">
+    <label>Prazo acordado</label><input type="text">
+    
+    <button class="btn" onclick="showToast('Briefing salvo como rascunho local')">💾 Salvar Rascunho</button>
+  </div>
+</section>
+
+<!-- ACOMPANHAMENTO -->
+<section class="section" id="acompanhamento">
+  <h1>📞 Acompanhamento de Clientes</h1>
+  <h2>Cadência Sugerida</h2>
+  <div class="grid">
+    <div class="card"><h3>Após confirmação</h3><p>Boas-vindas + briefing</p></div>
+    <div class="card"><h3>Durante implantação</h3><p>Atualizações em marcos relevantes</p></div>
+    <div class="card"><h3>Na entrega</h3><p>Confirmar recebimento + próximo passo</p></div>
+    <div class="card"><h3>Mensal (recorrente)</h3><p>Acompanhamento + novas necessidades</p></div>
+  </div>
+  <h2>Classificação de Solicitações</h2>
+  <table>
+    <tr><th>Tipo</th><th>Como agir</th></tr>
+    <tr><td>Comercial</td><td>Você conduz, consulta direção quando necessário</td></tr>
+    <tr><td>Operacional</td><td>Você acompanha (briefing, conteúdo, agenda)</td></tr>
+    <tr><td>Técnica</td><td>Encaminha à equipe técnica com evidências</td></tr>
+    <tr><td>Financeira</td><td>Encaminha ao responsável financeiro</td></tr>
+  </table>
+</section>
+
+<!-- REMUNERAÇÃO -->
+<section class="section" id="remuneracao">
+  <h1>💰 Regulamento de Remuneração</h1>
+  <div class="card highlight">
+    <h3>Regra de Incentivo Comercial</h3>
+    <ul>
+      <li><strong>Até o valor máximo:</strong> 50% para o parceiro</li>
+      <li><strong>Acima do valor máximo:</strong> 100% do excedente para o parceiro</li>
+    </ul>
+  </div>
+  
+  <h2>💳 Modalidades de Recebimento Autorizadas</h2>
+  <div class="grid">
+    <div class="card"><h3>1. Conta Própria</h3><p>Conta bancária do parceiro (cadastrada e aprovada)</p></div>
+    <div class="card"><h3>2. Conta de Terceiro</h3><p>Conta indicada, mediante autorização formal</p></div>
+    <div class="card"><h3>3. Greenn Multset</h3><p>Conta empresarial Multset, com repasse da comissão</p></div>
+  </div>
+
+  <div class="warning">
+    <strong>⚠️ Pontos a definir com a direção antes de assinar:</strong>
+    <ul style="margin-top:10px;">
+      <li>Base exata de cálculo (bruto/líquido)</li>
+      <li>Data de corte e pagamento</li>
+      <li>Regra para recorrência (todo o contrato ou prazo limitado)</li>
+      <li>Tratamento de impostos, estornos e inadimplência</li>
+    </ul>
+  </div>
+</section>
+
+<!-- FERRAMENTAS -->
+<section class="section" id="ferramentas">
+  <h1>🛠️ Ferramentas</h1>
+  <div class="grid">
+    <div class="card">
+      <h3>Site Multset</h3>
+      <p><a href="https://multset.site/" target="_blank" style="color:#00d4aa;">multset.site</a></p>
+      <p>Apresentação institucional. Enviar após contextualizar.</p>
+    </div>
+    <div class="card">
+      <h3>Catálogo AIOS</h3>
+      <p><a href="https://aiosmultset.site/servicos" target="_blank" style="color:#00d4aa;">aiosmultset.site/servicos</a></p>
+      <p>Consultar categorias e serviços.</p>
+    </div>
+    <div class="card">
+      <h3>Escritório de Agentes</h3>
+      <p><a href="https://ageststest.vercel.app/" target="_blank" style="color:#00d4aa;">ageststest.vercel.app</a></p>
+      <p>Apoio à prospecção e inteligência comercial.</p>
+    </div>
+    <div class="card">
+      <h3>Portal de Agentes</h3>
+      <p><a href="https://portaldeagentes.vercel.app/" target="_blank" style="color:#00d4aa;">portaldeagentes.vercel.app</a></p>
+      <p>Validação e orquestração de projetos.</p>
+    </div>
+    <div class="card">
+      <h3>Portal de Parceiros</h3>
+      <p><a href="https://parceiros-red.vercel.app/" target="_blank" style="color:#00d4aa;">parceiros-red.vercel.app</a></p>
+      <p>Informações do programa de parceiros.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CHECKLISTS -->
+<section class="section" id="checklists">
+  <h1>✅ Checklists Interativos</h1>
+  
+  <div class="tool-box">
+    <h2>Checklist da Primeira Venda</h2>
+    <div class="progress-bar"><div class="progress-fill" id="prog1" style="width:0%"></div></div>
+    <p style="margin-bottom:15px;">Progresso: <strong id="count1">0/13</strong></p>
+    <div id="checklist1"></div>
+  </div>
+
+  <div class="tool-box">
+    <h2>Checklist Diário</h2>
+    <div class="progress-bar"><div class="progress-fill" id="prog2" style="width:0%"></div></div>
+    <p style="margin-bottom:15px;">Progresso: <strong id="count2">0/10</strong></p>
+    <div id="checklist2"></div>
+  </div>
+
+  <button class="btn btn-secondary" onclick="resetChecklists()">🔄 Resetar Checklists</button>
+</section>
+
+</main>
+
+<div class="toast" id="toast">Copiado!</div>
+
+<script>
+  // NAVEGAÇÃO
+  const tabs = document.querySelectorAll('nav button');
+  const sections = document.querySelectorAll('.section');
+  
+  function showSection(id) {
+    tabs.forEach(t => t.classList.toggle('active', t.dataset.section === id));
+    sections.forEach(s => s.classList.toggle('active', s.id === id));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  
+  tabs.forEach(tab => tab.addEventListener('click', () => showSection(tab.dataset.section)));
+
+  // BUSCA
+  document.getElementById('searchBox').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    if (q.length < 2) return;
+    const terms = {
+      'comiss': 'simulador', 'remuner': 'remuneracao', 'pagament': 'remuneracao',
+      'lead': 'prospeccao', 'prospec': 'prospeccao', 'mensagem': 'mensagens',
+      'whats': 'mensagens', 'briefing': 'briefing', 'catalog': 'catalogo',
+      'preco': 'catalogo', 'servi': 'catalogo', 'ferramenta': 'ferramentas',
+      'checklist': 'checklists', 'diario': 'checklists', 'obje': 'negociacao',
+      'apresent': 'apresentacao', 'assistente': 'manual', 'greenn': 'remuneracao'
+    };
+    for (const [k, v] of Object.entries(terms)) {
+      if (q.includes(k)) { showSection(v); break; }
+    }
+  });
+
+  // SIMULADOR
+  function calcularComissao() {
+    const venda = parseFloat(document.getElementById('simVenda').value) || 0;
+    const maximo = parseFloat(document.getElementById('simMaximo').value) || 0;
+    
+    const base = Math.min(venda, maximo);
+    const comissaoBase = base * 0.5;
+    const excedente = Math.max(venda - maximo, 0);
+    const comissaoExc = excedente * 1;
+    const total = comissaoBase + comissaoExc;
+    const multset = venda - total;
+    
+    document.getElementById('resBase').textContent = 'R$ ' + base.toFixed(2);
+    document.getElementById('resBaseComissao').textContent = 'R$ ' + comissaoBase.toFixed(2);
+    document.getElementById('resExcedente').textContent = 'R$ ' + excedente.toFixed(2);
+    document.getElementById('resExcComissao').textContent = 'R$ ' + comissaoExc.toFixed(2);
+    document.getElementById('resTotal').textContent = 'R$ ' + total.toFixed(2);
+    document.getElementById('resMultset').textContent = 'R$ ' + multset.toFixed(2);
+    document.getElementById('resultadoComissao').style.display = 'block';
+  }
+
+  // MENSAGENS
+  const mensagens = [
+    { titulo: '1. Primeiro Contato', texto: 'Olá, [nome]! Tudo bem? Vi o trabalho da [empresa] e gostei especialmente de [detalhe verdadeiro]. Sou [nome], da Multset. Ajudamos empresas com sites, inteligência artificial e automações para melhorar presença digital, atendimento e processos. Posso fazer uma pergunta rápida sobre como vocês cuidam hoje de [área relacionada]?' },
+    { titulo: '2. Abordagem com Observação', texto: 'Olá, [nome]. Estava conhecendo a [empresa] e notei [observação verificável]. Talvez exista uma oportunidade de facilitar [processo/objetivo], dependendo de como vocês trabalham hoje. A Multset desenvolve soluções digitais e automações. Faz sentido conversarmos por alguns minutos?' },
+    { titulo: '3. Após Resposta Positiva', texto: 'Obrigado pelo retorno! Para não sugerir algo que não faça sentido, queria entender: qual é hoje a principal dificuldade de vocês em [atendimento/presença digital/processo/comercial]?' },
+    { titulo: '4. Follow-up 1', texto: 'Oi, [nome]! Passando para retomar minha mensagem sobre possíveis melhorias em [assunto]. Se isso estiver entre as prioridades de vocês, posso entender melhor o cenário e apresentar algumas possibilidades. Faz sentido?' },
+    { titulo: '5. Follow-up Final', texto: 'Olá, [nome]. Imagino que a rotina esteja corrida. Vou encerrar meu contato por aqui para não insistir. Se em outro momento fizer sentido conversar sobre soluções digitais, IA ou automações, fico à disposição. Obrigado!' },
+    { titulo: '6. Agendar Conversa', texto: 'Pelo que você comentou, vale entender um pouco melhor o processo antes de recomendar uma solução. Podemos marcar uma conversa rápida? Qual período costuma ser melhor para você?' },
+    { titulo: '7. Enviar Proposta', texto: 'Conforme conversamos, estou enviando a proposta com o escopo, entregáveis, investimento e condições. Dê uma olhada com calma. Se algum ponto não estiver claro, posso explicar antes de avançarmos.' },
+    { titulo: '8. Proposta sem Retorno', texto: 'Olá, [nome]. Conseguiu analisar a proposta? Se houver alguma dúvida sobre escopo, prazo ou investimento, posso esclarecer. Se a prioridade mudou, sem problema; só me avise para eu atualizar nosso acompanhamento.' },
+    { titulo: '9. Fechamento', texto: 'Ótimo! Para formalizarmos, vou encaminhar o contrato e as instruções de pagamento pelos canais oficiais. Assim que estiver confirmado, envio o briefing para coletarmos as informações necessárias para iniciar.' },
+    { titulo: '10. Boas-vindas', texto: 'Seja bem-vindo à Multset, [nome]! A partir de agora vou acompanhar seu atendimento e ser seu ponto de contato comercial. Nosso próximo passo é preencher o briefing para que a equipe entenda suas necessidades e organize a implantação. Qualquer dúvida, pode falar comigo por aqui.' },
+    { titulo: '11. Briefing Pendente', texto: 'Olá, [nome]! Para avançarmos com a implantação, ainda precisamos das informações de [itens pendentes]. Quando puder, envie por [canal seguro]. Se preferir, posso ajudar a preencher.' },
+    { titulo: '12. Atualização de Projeto', texto: 'Olá, [nome]. Passando para atualizar você: [status confirmado]. O próximo passo é [etapa] e, no momento, dependemos de [informação/validação, se houver]. Avisarei assim que houver nova atualização.' },
+    { titulo: '13. Pós-entrega', texto: 'Olá, [nome]! Gostaria de confirmar se está tudo funcionando conforme esperado e se ficou alguma dúvida sobre a entrega. Seu retorno é importante para acompanharmos a qualidade do serviço.' },
+    { titulo: '14. Pedido de Indicação', texto: 'Fico feliz que a solução esteja ajudando. Se conhecer outra empresa que tenha uma necessidade parecida, pode nos apresentar. Vamos atender com o mesmo cuidado.' },
+    { titulo: '15. Recusa', texto: 'Entendido, [nome]. Obrigado por responder. Não farei novos contatos sobre essa oferta. Desejo sucesso à [empresa]!' }
+  ];
+  
+  const msgContainer = document.getElementById('mensagensContainer');
+  mensagens.forEach((m, i) => {
+    const id = 'msg' + i;
+    msgContainer.innerHTML += `
+      <div class="message-card">
+        <h3>${m.titulo}</h3>
+        <pre id="${id}">${m.texto}</pre>
+        <button class="copy-btn" onclick="copyText('${id}', this)">📋 Copiar</button>
+      </div>`;
+  });
+
+  // OBJEÇÕES
+  const objeccoes = [
+    { obj: '"Está caro"', resp: 'Entendo. Podemos revisar o escopo e priorizar o que é mais importante, sem prometer algo que não esteja incluído. O que seria essencial nesta primeira etapa?' },
+    { obj: '"Vou pensar"', resp: 'Claro. Existe algum ponto específico que você gostaria de avaliar melhor: investimento, prazo, escopo ou prioridade?' },
+    { obj: '"Já tenho fornecedor"', resp: 'Perfeito. Não quero substituir algo que funciona sem motivo. Há alguma parte que ainda gostariam de melhorar ou complementar?' },
+    { obj: '"Não preciso agora"', resp: 'Entendido. Posso encerrar o contato e, se você preferir, retomar apenas quando houver uma necessidade?' },
+    { obj: '"Pode garantir resultado?"', resp: 'Não seria correto garantir vendas ou faturamento. Podemos definir entregáveis e indicadores de acompanhamento, mas os resultados dependem também de fatores externos e da execução do negócio.' }
+  ];
+  
+  const objContainer = document.getElementById('objecoesContainer');
+  objeccoes.forEach((o, i) => {
+    const id = 'obj' + i;
+    objContainer.innerHTML += `
+      <div class="message-card">
+        <h3>${o.obj}</h3>
+        <pre id="${id}">${o.resp}</pre>
+        <button class="copy-btn" onclick="copyText('${id}', this)">📋 Copiar Resposta</button>
+      </div>`;
+  });
+
+  // COPIAR
+  function copyText(id, btn) {
+    const text = document.getElementById(id).innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = '✅ Copiado!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = '📋 Copiar';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  }
+
+  // CHECKLISTS
+  const checklist1 = [
+    'Empresa pesquisada e contato validado',
+    'Necessidade identificada e registrada',
+    'Serviço compatível com a necessidade',
+    'Escopo e entregáveis aprovados',
+    'Preço e condições autorizados',
+    'Prazo e dependências confirmados',
+    'Proposta enviada',
+    'Contrato formalizado',
+    'Pagamento confirmado pelo canal oficial',
+    'Cliente registrado com parceiro responsável',
+    'Mensagem de boas-vindas enviada',
+    'Briefing encaminhado',
+    'Próxima atualização agendada'
+  ];
+  
+  const checklist2 = [
+    'Conferir mensagens e clientes que aguardam resposta',
+    'Verificar follow-ups vencidos',
+    'Trabalhar empresas da lista semanal',
+    'Pesquisar antes de abordar',
+    'Personalizar e revisar mensagens',
+    'Registrar respostas e mudanças de estágio',
+    'Atualizar clientes em implantação',
+    'Encaminhar questões técnicas/financeiras',
+    'Registrar próximas ações e prazos',
+    'Encerrar o dia com os registros atualizados'
+  ];
+  
+  function renderChecklist(items, containerId, progId, countId, storageKey) {
+    const container = document.getElementById(containerId);
+    const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    container.innerHTML = '';
+    items.forEach((item, i) => {
+      const checked = saved.includes(i);
+      container.innerHTML += `
+        <div class="checklist-item ${checked ? 'done' : ''}" onclick="toggleCheck(this, ${i}, '${storageKey}', '${progId}', '${countId}', ${items.length})">
+          <input type="checkbox" ${checked ? 'checked' : ''} onclick="event.stopPropagation()">
+          <label>${item}</label>
+        </div>`;
+    });
+    updateProgress(saved.length, items.length, progId, countId);
+  }
+  
+  function toggleCheck(el, i, key, progId, countId, total) {
+    const saved = JSON.parse(localStorage.getItem(key) || '[]');
+    const idx = saved.indexOf(i);
+    if (idx > -1) saved.splice(idx, 1); else saved.push(i);
+    localStorage.setItem(key, JSON.stringify(saved));
+    el.classList.toggle('done');
+    el.querySelector('input').checked = !el.querySelector('input').checked;
+    updateProgress(saved.length, total, progId, countId);
+  }
+  
+  function updateProgress(done, total, progId, countId) {
+    const pct = (done / total) * 100;
+    document.getElementById(progId).style.width = pct + '%';
+    document.getElementById(countId).textContent = `${done}/${total}`;
+  }
+  
+  function resetChecklists() {
+    localStorage.removeItem('check1');
+    localStorage.removeItem('check2');
+    renderChecklist(checklist1, 'checklist1', 'prog1', 'count1', 'check1');
+    renderChecklist(checklist2, 'checklist2', 'prog2', 'count2', 'check2');
+    showToast('Checklists resetados!');
+  }
+  
+  renderChecklist(checklist1, 'checklist1', 'prog1', 'count1', 'check1');
+  renderChecklist(checklist2, 'checklist2', 'prog2', 'count2', 'check2');
+
+  // TOAST
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+
+</body>
+</html>
